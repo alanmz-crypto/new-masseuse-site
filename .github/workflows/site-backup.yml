@@ -1,0 +1,59 @@
+# Scheduled backups of the LIVE site, so it can be rebuilt on any host. Read-only for the site: nothing in it changes.
+# Every Sunday: a DB export (scripts/ci/backup-now.sh live, as the "backup" request of site-ops.yml). On the first Sunday of each month,
+# or when started by hand with "files" ticked, also wp-content (scripts/ci/backup-files.sh live: media, plugins, themes, versions).
+# Each copy is checked, encrypted with age to Ryan's key and stored in the draft release offsite-YYYY-MM, then read back
+# (scripts/ci/offsite-store.sh). On Ryan's computer, scripts/ci/fetch-offsite.sh brings them home decrypted.
+# A failed run is emailed by GitHub to whoever last changed this schedule.
+name: Site backup (scheduled)
+
+on:
+  schedule:
+    - cron: '17 11 * * 0'   # Sundays 11:17 UTC (03:17 or 04:17 Pacific), a quiet hour for the site
+  workflow_dispatch:
+    inputs:
+      files:
+        description: 'Also archive wp-content now (otherwise only on the first Sunday of the month)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # the encrypted off-site backups (draft releases)
+
+concurrency:
+  group: site-ops   # one SiteGround operation at a time, shared with site-ops.yml and site-live.yml
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: staging   # holds the SiteGround secrets (the same lane that already takes on-demand backups of live)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tools
+        run: scripts/ci/install-base-tools.sh
+      - name: SiteGround access
+        env:
+          SG_HOST: ${{ secrets.SG_HOST }}
+          SG_PORT: ${{ secrets.SG_PORT }}
+          SG_USER: ${{ secrets.SG_USER }}
+          SG_SSH_KEY: ${{ secrets.SG_SSH_KEY }}
+          SG_KNOWN_HOSTS: ${{ secrets.SG_KNOWN_HOSTS }}
+        run: scripts/ci/setup-ssh.sh
+      - name: Database of live (every week)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/backup-now.sh live
+      - name: Files of live (first Sunday of the month, or on request)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES_REQUESTED: ${{ inputs.files }}
+        run: |
+          if [ "${FILES_REQUESTED:-false}" = true ] || [ "$(date -u +%-d)" -le 7 ]; then
+            bash scripts/ci/backup-files.sh live
+          else
+            echo "Not the first Sunday of the month: files are archived then (or start this workflow by hand with 'files' ticked)."
+          fi
+
+# ref: ../../scripts/ci/backup-now.sh, ../../scripts/ci/backup-files.sh — what is taken; ../../scripts/ci/offsite-store.sh — where it goes
+# ref: ../../ops/README.md — "Scheduled backups"; ../../CLOUD-SETUP.md — the secrets of the staging environment

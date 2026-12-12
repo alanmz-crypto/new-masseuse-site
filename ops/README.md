@@ -44,6 +44,16 @@ A read-only tool that exits 2 (its "INVALID: nothing was tested", usually SiteGr
   `snippet <id>`, `css`, `option <name>` (a fixed list of non-secret options), `plugins`, `fingerprint`. Script: `scripts/ci/inspect.sh`.
 - **backup** — a DB export of `target` now, plus the verified encrypted off-site copy. Script: `scripts/ci/backup-now.sh`.
 
+## Scheduled backups (added 2026-12-12)
+
+`.github/workflows/site-backup.yml` ("Site backup (scheduled)") backs up **live** by itself, so the site can be rebuilt on any host:
+every Sunday 11:17 UTC a DB export (`backup-now.sh live`); on the first Sunday of each month also `wp-content` (`scripts/ci/backup-files.sh live`:
+media, plugins, themes, with each file's SHA-256 and a manifest of the WordPress, PHP, plugin and theme versions and the table prefix under
+`_backup-records/`; caches, logs and the backup plugins' own archives are left out). Nothing in the site changes. Each copy is checked
+(the archive file by file against the server's SHA-256), encrypted to Ryan's key and stored in `offsite-YYYY-MM`, then read back.
+Start it by hand: Actions > "Site backup (scheduled)" > Run workflow (tick "files" for a files archive now). A failed run is emailed by GitHub.
+Bring the copies home: `scripts/ci/fetch-offsite.sh`. Each DB export also stays in the server's `~/private-backups` (about 4 MB a week).
+
 Not available through GitHub at all: anything under `cleanup/` (deletions: Ryan, asked twice), `mirror-versions.sh`, `secure-backups*.sh`,
 `php-runtime-test.sh`, removal and quarantine tools.
 

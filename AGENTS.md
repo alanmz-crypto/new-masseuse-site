@@ -371,6 +371,8 @@ plus an ssh-agent holding the deploy key, finds the install by `wp option get ho
 
 - **Code gates:** `scripts/check-all.sh [URL]` (PHP lint on the pinned PHP 8.5 image, bash/shellcheck, Python, installer-drift and allow-list test,
   structured-data and headers guard tests; with a URL it also runs the rendered-page verifiers).
+- **Scheduled backups (2026-12-12):** `.github/workflows/site-backup.yml` takes live's DB every Sunday and its `wp-content` (`scripts/ci/backup-files.sh`)
+  on the first Sunday of each month, encrypted off-site in `offsite-YYYY-MM`: what moving to another host needs. See `ops/README.md`.
 - **Before a change:** a fresh DB export that is also copied OFF the server and verified (`sync-server-backups.sh`; copies live in
   `~/WordPress/thai-solitude-server-backups`, outside git). A DB export does not hold plugin/theme files: for those use `mirror-versions.sh`
   (tarball + export) or a SiteGround backup.

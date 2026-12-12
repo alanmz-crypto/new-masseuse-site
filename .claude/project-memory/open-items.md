@@ -423,6 +423,9 @@ Astra/www/menu tasks remain. Agents never merge main or dispatch LIVE.
 - **SEO fixes are LIVE (2026-10-30 21:14 UTC, `live-20261030-210629`; [[seo-fixes]]).** Public checks ok on live. Still open: the live browser post-change test was blocked by the bot challenge (INVALID), rerun once later; Ryan requests Search Console indexing (seven main pages first).
 
 ## B. Ryan, from the phone, with dates
+0. **Scheduled backups (opened 2026-12-12, branch `feat/2026-12-12-scheduled-backups`):** merge its pull request (check Gates is green), then
+   Actions > "Site backup (scheduled)" > Run workflow on `main`, tick "files", Run: one baseline of live's DB and `wp-content` now. From then on it runs
+   every Sunday by itself (files on the first Sunday of each month); a failed run is emailed. Close this item once the first run is green.
 1. **Now:** tap the one-tap Google Calendar link Claude gave in chat on 2026-10-25 (event Sunday 2026-11-01, 8:00-8:15 AM Chicago, for Ryan's Gmail). If it is lost, ask a cloud session to rebuild it.
 2. **(moves to Saturday 2026-11-14 once booking-date is live; the Nov 1 calendar event should move too)** **Sunday 2026-11-01, 8:00 AM Chicago:** open https://github.com/alanmz-crypto/new-masseuse-site/pulls .
    - A new PR from `docs/2026-11-01-strip-flip-verified`: check the PR page shows the Gates check green, then Merge (notes only).
