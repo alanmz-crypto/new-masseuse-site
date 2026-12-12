@@ -1,6 +1,6 @@
 # Scheduled backups of the LIVE site, so it can be rebuilt on any host. Read-only for the site: nothing in it changes.
 # Every Sunday: a DB export (scripts/ci/backup-now.sh live, as the "backup" request of site-ops.yml). On the first Sunday of each month,
-# or when started by hand with "files" ticked, also wp-content (scripts/ci/backup-files.sh live: media, plugins, themes, versions).
+# or when started by hand with "Archive wp-content now" ticked, also wp-content (scripts/ci/backup-files.sh live: media, plugins, themes, versions).
 # Each copy is checked, encrypted with age to Ryan's key and stored in the draft release offsite-YYYY-MM, then read back
 # (scripts/ci/offsite-store.sh). On Ryan's computer, scripts/ci/fetch-offsite.sh brings them home decrypted.
 # A failed run is emailed by GitHub to whoever last changed this schedule.
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       files:
-        description: 'Also archive wp-content now (otherwise only on the first Sunday of the month)'
+        description: 'Archive wp-content now (the site files; otherwise only on the first Sunday of the month)'
         type: boolean
         default: false
 
@@ -52,7 +52,7 @@ jobs:
           if [ "${FILES_REQUESTED:-false}" = true ] || [ "$(date -u +%-d)" -le 7 ]; then
             bash scripts/ci/backup-files.sh live
           else
-            echo "Not the first Sunday of the month: files are archived then (or start this workflow by hand with 'files' ticked)."
+            echo "Not the first Sunday of the month: files are archived then (or run this workflow by hand and tick 'Archive wp-content now')."
           fi
 
 # ref: ../../scripts/ci/backup-now.sh, ../../scripts/ci/backup-files.sh — what is taken; ../../scripts/ci/offsite-store.sh — where it goes
