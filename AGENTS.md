@@ -373,6 +373,7 @@ plus an ssh-agent holding the deploy key, finds the install by `wp option get ho
   structured-data and headers guard tests; with a URL it also runs the rendered-page verifiers).
 - **Scheduled backups (2026-12-12):** `.github/workflows/site-backup.yml` takes live's DB every Sunday and its `wp-content` (`scripts/ci/backup-files.sh`)
   on the first Sunday of each month, encrypted off-site in `offsite-YYYY-MM`: what moving to another host needs. See `ops/README.md`.
+  First runs 2026-12-12 (by hand, files included): DB 3.1 MB; `wp-content` 6,682 files, 168.5 MB, every file identical to the server's SHA-256.
 - **Before a change:** a fresh DB export that is also copied OFF the server and verified (`sync-server-backups.sh`; copies live in
   `~/WordPress/thai-solitude-server-backups`, outside git). A DB export does not hold plugin/theme files: for those use `mirror-versions.sh`
   (tarball + export) or a SiteGround backup.

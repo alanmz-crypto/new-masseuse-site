@@ -51,7 +51,7 @@ every Sunday 11:17 UTC a DB export (`backup-now.sh live`); on the first Sunday o
 media, plugins, themes, with each file's SHA-256 and a manifest of the WordPress, PHP, plugin and theme versions and the table prefix under
 `_backup-records/`; caches, logs and the backup plugins' own archives are left out). Nothing in the site changes. Each copy is checked
 (the archive file by file against the server's SHA-256), encrypted to Ryan's key and stored in `offsite-YYYY-MM`, then read back.
-Start it by hand: Actions > "Site backup (scheduled)" > Run workflow (tick "files" for a files archive now). A failed run is emailed by GitHub.
+Start it by hand: Actions > "Site backup (scheduled)" > Run workflow (tick "Archive wp-content now" for the site files too). A failed run is emailed by GitHub.
 Bring the copies home: `scripts/ci/fetch-offsite.sh`. Each DB export also stays in the server's `~/private-backups` (about 4 MB a week).
 
 Not available through GitHub at all: anything under `cleanup/` (deletions: Ryan, asked twice), `mirror-versions.sh`, `secure-backups*.sh`,
